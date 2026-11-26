@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152e"><title>Farhan AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#123d78 0,#07152e 48%,#030914 100%);color:#f5f8ff;font-family:system-ui,"Noto Nastaliq Urdu",Arial,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:25px;font-weight:800;letter-spacing:.3px}.pill{border:1px solid #28568e;border-radius:30px;padding:7px 12px;color:#9ed5ff;font-size:13px}
+.hero{text-align:center;padding:24px 0 18px}.orb{width:178px;height:178px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#40c7ff 0,#1763bc 35%,#0b2654 68%,#07152e 72%);box-shadow:0 0 35px #168bff88,inset 0 0 25px #8ce5ff66;position:relative}.orb:before,.orb:after{content:"";position:absolute;border:1px solid #48baff88;border-radius:50%;inset:-10px}.orb:after{inset:-20px;border-color:#48baff44}.robot{font-size:88px;filter:drop-shadow(0 4px 12px #001)}
+h1{font-size:27px;margin:8px 0 4px}.sub{color:#a9c5e8;font-size:14px}.status{margin:15px auto 0;color:#8fd5ff;font-size:14px;min-height:24px}
+.panel{background:#0c1d38dd;border:1px solid #1d4778;border-radius:20px;padding:16px;box-shadow:0 12px 35px #0005}.messages{height:220px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 14px}.msg{padding:11px 14px;border-radius:15px;max-width:90%;line-height:1.6;white-space:pre-wrap}.bot{align-self:flex-start;background:#122f55;border:1px solid #28578a}.user{align-self:flex-end;background:#155b9c}.controls{display:flex;gap:9px;margin-top:12px}.controls input{min-width:0;flex:1;background:#06142a;border:1px solid #28517e;border-radius:13px;color:white;padding:13px;font-size:15px;direction:auto}.btn{border:0;border-radius:13px;padding:12px 16px;background:#1688e8;color:white;font-weight:700;font-size:15px}.mic{width:62px;background:linear-gradient(135deg,#16b8ff,#1765d2);font-size:23px}.mic.listening{background:#d83d65}.small{color:#8faecc;font-size:12px;line-height:1.6;margin-top:14px}.quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.quick button{background:#102b4c;color:#bfe4ff;border:1px solid #28517e;border-radius:20px;padding:7px 11px}
+</style></head>
+<body><main class="wrap">
+<div class="top"><div class="brand">🤖 Farhan AI</div><div class="pill">آن لائن AI اسسٹنٹ</div></div>
+<section class="hero"><div class="orb"><div class="robot">🤖</div></div><h1>السلام علیکم فرحان!</h1><div class="sub">آپ کا ذاتی AI دوست — اردو اور English</div><div class="status" id="status">بات شروع کرنے کے لیے مائیک دبائیں یا لکھیں</div></section>
+<section class="panel"><div class="messages" id="messages"><div class="msg bot">وعلیکم السلام! میں Farhan AI ہوں۔ آپ مجھ سے اردو یا English میں بات کر سکتے ہیں۔</div></div>
+<div class="quick"><button onclick="quick('السلام علیکم، آپ کیسے ہیں؟')">سلام</button><button onclick="quick('مجھے آج کا دن منظم کرنے میں مدد دو')">میرا دن پلان کرو</button><button onclick="quick('Tell me a joke')">Joke سناؤ</button></div>
+<div class="controls"><input id="prompt" placeholder="اپنا پیغام لکھیں..." autocomplete="off"><button class="btn" id="send">بھیجیں</button><button class="btn mic" id="mic" title="آواز سے بات کریں">🎙️</button></div>
+<div class="small">وائس فیچر براؤزر اور فون کی سپورٹ پر منحصر ہے۔ WhatsApp یا دوسری ایپس کھولنے کے لیے بعد میں Native Android ایپ درکار ہوگی؛ Vercel ویب سائٹ اکیلے فون کی دوسری ایپس کو مکمل کنٹرول نہیں کر سکتی۔</div>
+</section></main>
+<script>
+const messages=document.getElementById('messages'),input=document.getElementById('prompt'),statusEl=document.getElementById('status');
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;messages.appendChild(d);messages.scrollTop=messages.scrollHeight;return d}
+async function send(text){text=(text||input.value).trim();if(!text)return;add(text,'user');input.value='';statusEl.textContent='Farhan AI جواب تیار کر رہا ہے…';document.getElementById('send').disabled=true;
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})});const data=await r.json();if(!r.ok)throw new Error(data.error||'جواب حاصل نہیں ہو سکا');add(data.reply,'bot');speak(data.reply);statusEl.textContent='تیار ہوں، فرحان!'}catch(e){add('معذرت، '+e.message,'bot');statusEl.textContent='کنکشن یا سیٹنگ چیک کریں۔'}finally{document.getElementById('send').disabled=false}}
+document.getElementById('send').onclick=()=>send();input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+function quick(t){send(t)}
+function speak(t){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=/[\u0600-\u06FF]/.test(t)?'ur-PK':'en-US';u.rate=.95;speechSynthesis.speak(u)}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const mic=document.getElementById('mic');
+if(SR){const rec=new SR();rec.lang='ur-PK';rec.interimResults=false;rec.onstart=()=>{mic.classList.add('listening');statusEl.textContent='سن رہا ہوں…'};rec.onend=()=>mic.classList.remove('listening');rec.onerror=()=>statusEl.textContent='مائیک کی اجازت یا وائس سپورٹ چیک کریں۔';rec.onresult=e=>{input.value=e.results[0][0].transcript;send()};mic.onclick=()=>{try{rec.start()}catch(e){}}}else{mic.onclick=()=>statusEl.textContent='اس براؤزر میں وائس ریکگنیشن دستیاب نہیں؛ Chrome میں کوشش کریں۔'}
+</script></body></html>
